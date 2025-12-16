@@ -1,6 +1,15 @@
 # 4 Verslag
 Iedereen werkt samen in het verslag, en elke voorbeeld rol schrijft hun eigen sectie. De projectmanager voorziet de template, een voobeeld vind je hieronder. Als er zaken niet gelukt zijn, beschrijf je ook wat je geprobeerd hebt en waar je denkt dat de oorzaak van het probleem ligt.
 
+[Inleiding](#41-inleiding)<br/>
+[Architectuur](#42-architectuur-en-threat-model-architect)<br/>
+[Infrastructuur](#43-infrastructuur-setup-infrastructure-engineer)<br/>
+[Development](#44-development-developer)<br/>
+[Security](#45-security-validatie-security-expert)<br/>
+[DevOps](#46-devops-pipeline-devops-expert)<br/>
+[Red Team](#47-is-pentest-resultaten-attacker)<br/>
+[Conclusie](#48-hoe-conclusie-projectmanager)
+
 
 ## 4.1 Inleiding
 * Doel van het project
@@ -51,7 +60,7 @@ Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven:
 * Beschrijving van de CI/CD-pipeline.
 * SAST-resultaten (screenshots + uitleg)
 * is automatische deployment gelukt? Zo nee, waarom niet?
-## 4.7 Is Pentest Resultaten (Attacker)
+## 4.7 Pentest Resultaten (Attacker)
 * Welke tests heb je uitgevoerd?
 * Welke kwetsbaarheden zijn gevonden?
 * zijn ze opgelost?
