@@ -33,6 +33,10 @@ Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven:
 ## 4.2 Architectuur en Threat Model (Architect)
 * Architectuurdiagram + uitleg.
 * Threat model (screenshots+ uitleg)
+
+### architectuur
+<img src="info/Architectuurdiagram_v1.drawio.png" width=75% height=75% />
+
 ## 4.3 Infrastructuur Setup (Infrastructure Engineer)
 * Hoe is de server/VM geconfigureerd?
 * Hoe is HTTPS opgezet?
