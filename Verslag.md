@@ -60,6 +60,43 @@ Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven:
 * Beschrijving van de CI/CD-pipeline.
 * SAST-resultaten (screenshots + uitleg)
 * is automatische deployment gelukt? Zo nee, waarom niet?
+## 4.6 DevOps Pipeline (DevOps Expert)
+
+### 4.6.1 Beschrijving van de CI/CD-pipeline
+Voor de ontwikkeling van de **VerySecureApp** is er gekozen voor een geautomatiseerde CI/CD-pipeline (Continuous Integration & Continuous Deployment) met behulp van **GitHub Actions**. Deze pipeline zorgt ervoor dat elke wijziging in de broncode automatisch wordt gecontroleerd op beveiligingslekken en vervolgens direct wordt uitgerold naar de productieserver.
+
+De workflow wordt getriggerd bij elke `push` naar de `main` branch. De architectuur van de pipeline bestaat uit twee afhankelijke jobs:
+
+* **Security Scan (CI):**
+    * Deze stap draait op een `ubuntu-latest` runner in de cloud van GitHub.
+    * Er wordt gebruikgemaakt van `actions/checkout` om de code op te halen.
+    * Vervolgens wordt de **Semgrep SAST** (Static Application Security Testing) tool uitgevoerd via `semgrep-action`. Deze scant de code op basis van de *OWASP Top Ten* configuratie.
+    * **Policy:** Als deze scan kritieke kwetsbaarheden vindt, faalt de pipeline en wordt het deployment-proces afgebroken om de veiligheid te garanderen.
+
+* **Deployment (CD):**
+    * Deze job heeft een expliciete afhankelijkheid (`needs: security-scan`), wat betekent dat er alleen gedeployed wordt als de security scan succesvol is afgerond.
+    * Er wordt gebruikgemaakt van een **Self-hosted Runner**. Dit is een agent die op onze eigen VPS is geïnstalleerd. Hierdoor kan GitHub Actions commando's uitvoeren direct op onze server zonder dat we SSH-poorten hoeven open te stellen voor externe IP-adressen.
+
+### 4.6.2 SAST-resultaten
+Om de veiligheid van de code te waarborgen, is Semgrep geïntegreerd in de workflow. Hieronder zijn de resultaten van de laatste scan zichtbaar.
+
+> *[Plaats hier je screenshot van de Semgrep output uit GitHub Actions]*
+
+**Analyse:**
+*[Schrijf hier je korte uitleg. Bijvoorbeeld: De scan is succesvol afgerond zonder kritieke bevindingen (high severity issues), waardoor de pipeline groen licht gaf voor de deployment.]*
+
+### 4.6.3 Automatische Deployment & Infrastructuur
+De automatische deployment is succesvol opgezet en functioneert correct. De infrastructuur is zo ingericht dat de applicatie bereikbaar is via het domein **verysecureapp.com**, dat via een **Nginx Proxy Manager** wordt doorgestuurd naar de interne Docker-container.
+
+**Het Deployment Proces:**
+Zodra de runner op de server het signaal krijgt, voert deze een script uit dat de volgende stappen onderneemt:
+
+1.  **Versiebeheer:** Het script navigeert naar de applicatiemap en haalt de laatste wijzigingen op via `git fetch` en `git reset --hard origin/main`. Dit garandeert dat de code op de server exact overeenkomt met de repository.
+2.  **Container Orchestratie:** Met het commando `docker compose up -d --build` worden de containers opnieuw opgebouwd (indien nodig) en herstart in 'detached mode'. Dit zorgt ervoor dat wijzigingen in de Dockerfile of configuratie direct worden toegepast.
+3.  **Opruimen:** Tot slot wordt `docker image prune -f` uitgevoerd om ongebruikte (oude) images te verwijderen en schijfruimte te besparen.
+
+**Resultaat:**
+De implementatie van de self-hosted runner in combinatie met het deployment script heeft geresulteerd in een stabiel proces waarbij codewijzigingen binnen enkele minuten live staan op `verysecureapp.com`, mits ze voldoen aan de security-eisen.
 ## 4.7 Pentest Resultaten (Attacker)
 * Welke tests heb je uitgevoerd?
 * Welke kwetsbaarheden zijn gevonden?
