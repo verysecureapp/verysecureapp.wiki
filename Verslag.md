@@ -72,6 +72,41 @@ De workflow wordt getriggerd bij elke `push` naar de `main` branch. De architect
 * **Deployment (CD):**
     * Deze job heeft een expliciete afhankelijkheid (`needs: security-scan`), wat betekent dat er alleen gedeployed wordt als de security scan succesvol is afgerond.
     * Er wordt gebruikgemaakt van een **Self-hosted Runner**. Dit is een agent die op onze eigen VPS is geïnstalleerd. Hierdoor kan GitHub Actions commando's uitvoeren direct op onze server zonder dat we SSH-poorten hoeven open te stellen voor externe IP-adressen.
+```
+name: Deploy Docker App
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Run Semgrep SAST
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: p/owasp-top-ten
+          auditOn: push
+
+  deploy:
+    needs: security-scan      
+    runs-on: self-hosted       
+    
+    steps:
+      - name: Update en Restart Docker Containers
+        run: |
+          cd /home/githubrunner/verysecureapp
+          
+        
+          git fetch origin main
+          git reset --hard origin/main
+          
+          docker compose up -d --build
+          
+          docker image prune -f
+```
 
 ### 4.6.2 SAST-resultaten
 Om de veiligheid van de code te waarborgen, is Semgrep geïntegreerd in de workflow. Hieronder zijn de resultaten van de laatste scan zichtbaar.
