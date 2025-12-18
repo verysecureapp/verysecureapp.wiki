@@ -59,52 +59,112 @@ Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven:
 ## 4.6 DevOps Pipeline (DevOps Expert)
 
 ### 4.6.1 Beschrijving van de CI/CD-pipeline
-Voor de ontwikkeling van de **VerySecureApp** is er gekozen voor een geautomatiseerde CI/CD-pipeline (Continuous Integration & Continuous Deployment) met behulp van **GitHub Actions**. Deze pipeline zorgt ervoor dat elke wijziging in de broncode automatisch wordt gecontroleerd op beveiligingslekken en vervolgens direct wordt uitgerold naar de productieserver.
+Voor de ontwikkeling van de VerySecureApp is er gekozen voor een geautomatiseerde CI/CD-pipeline met behulp van GitHub Actions. Deze pipeline zorgt ervoor dat elke wijziging in de broncode eerst wordt gevalideerd, gecontroleerd op beveiligingslekken en vervolgens direct wordt uitgerold naar de productieserver.
 
-De runner workflow wordt getriggerd bij elke `push` naar de `main` branch. De architectuur van de pipeline bestaat uit twee afhankelijke jobs:
+De runner workflow wordt getriggerd bij elke `push` naar de `main` branch of kan handmatig worden gestart via een `workflow_dispatch`. De architectuur van de pipeline bestaat uit drie opeenvolgende, afhankelijke jobs:
 
-* **Security Scan (CI):**
-    * Deze stap draait op een `ubuntu-latest` runner in de cloud van GitHub.
-    * Er wordt gebruikgemaakt van `actions/checkout` om de code op te halen.
-    * Vervolgens wordt de **Semgrep SAST** (Static Application Security Testing) tool uitgevoerd via `semgrep-action`. Deze scant de code op basis van de *OWASP Top Ten* configuratie.
+* **Build and Validate (CI):**
+    * Deze eerste stap draait op een runner in de cloud van GitHub. 
+    * Voordat er security-scans plaatsvinden, wordt eerst gecontroleerd of de applicatie succesvol kan builden. De docker compose configuratie wordt gevalideerd en de services worden opgebouwd. 
+    * Hierbij worden noodzakelijke omgevingsvariabelen uit GitHub Secrets ingeladen. Dit voorkomt dat code die niet functioneert onnodig door de rest van de pipeline gaat.
+
+* **Security Scan (SAST):**
+    * Deze job heeft een afhankelijkheid (`needs: build-and-validate`) en start pas als de build-fase succesvol is afgerond.
+    * Er wordt gebruikgemaakt van de Semgrep SAST (Static Application Security Testing). Deze scant de broncode op basis van de *OWASP Top Ten* configuratie om kwetsbaarheden vroegtijdig te detecteren.
     * **Policy:** Als deze scan kritieke kwetsbaarheden vindt, faalt de pipeline en wordt het deployment-proces afgebroken om de veiligheid te garanderen.
 
 * **Deployment (CD):**
-    * Deze job heeft een expliciete afhankelijkheid (`needs: security-scan`), wat betekent dat er alleen gedeployed wordt als de security scan succesvol is afgerond.
-    * Er wordt gebruikgemaakt van een **Self-hosted Runner**. Dit is een agent die op onze eigen VPS is geïnstalleerd. Hierdoor kan GitHub Actions commando's uitvoeren direct op onze server zonder dat we SSH-poorten hoeven open te stellen voor externe IP-adressen.
-```
-name: Deploy Docker App
+    * De laatste job heeft een expliciete afhankelijkheid (`needs: security-scan`), wat betekent dat er alleen gedeployed wordt als de security scan succesvol is afgerond.
+    * Er wordt gebruikgemaakt van een `self-hosted Runner`. Dit is een agent die op de eigen VPS is geïnstalleerd. Hierdoor kan GitHub Actions commando's uitvoeren direct op onze server zonder dat we SSH-poorten hoeven open te stellen voor externe IP-adressen.
+    * Tijdens de deployment worden de nieuwste wijzigingen opgehaald via Git, de Docker containers opnieuw opgebouwd en gestart, en ongebruikte images opgeruimd.
+
+```yaml
+name: Production CI/CD Pipeline
 
 on:
   push:
     branches: [ "main" ]
+  workflow_dispatch: 
 
 jobs:
-  security-scan:
+  # JOB 1: Bouwen en Valideren (CI)
+  build-and-validate:
+    name: Build and Validate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose Config
+        run: docker compose config
+        env:
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_ROOT_PASSWORD: ${{ secrets.DB_ROOT_PASSWORD }}
+          AUTH0_DOMAIN: ${{ secrets.AUTH0_DOMAIN }}
+          AUTH0_API_IDENTIFIER: ${{ secrets.AUTH0_API_IDENTIFIER }}
+          AUTH0_CLIENT_ID_BACKEND: ${{ secrets.AUTH0_CLIENT_ID_BACKEND }}
+          AUTH0_CLIENT_ID_FRONTEND: ${{ secrets.AUTH0_CLIENT_ID_FRONTEND }}
+          AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
+          API_URI: ${{ secrets.API_URI }}
+
+      - name: Build Services
+        run: docker compose build
+        env:
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_ROOT_PASSWORD: ${{ secrets.DB_ROOT_PASSWORD }}
+          AUTH0_DOMAIN: ${{ secrets.AUTH0_DOMAIN }}
+          AUTH0_API_IDENTIFIER: ${{ secrets.AUTH0_API_IDENTIFIER }}
+          AUTH0_CLIENT_ID_BACKEND: ${{ secrets.AUTH0_CLIENT_ID_BACKEND }}
+          AUTH0_CLIENT_ID_FRONTEND: ${{ secrets.AUTH0_CLIENT_ID_FRONTEND }}
+          AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
+          API_URI: ${{ secrets.API_URI }}
+          
+  # JOB 2: Security Scan (SAST)
+  security-scan:
+    name: Security Scan
+    needs: build-and-validate 
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
       - name: Run Semgrep SAST
         uses: returntocorp/semgrep-action@v1
         with:
           config: p/owasp-top-ten
-          auditOn: push
 
+  # JOB 3: Deploy naar eigen server (CD)
   deploy:
-    needs: security-scan      
-    runs-on: self-hosted       
+    name: Deploy to Production
+    needs: security-scan 
+    runs-on: self-hosted
+    env:
+      DB_NAME: ${{ secrets.DB_NAME }}
+      DB_USER: ${{ secrets.DB_USER }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_HOST: ${{ secrets.DB_HOST }}
+      DB_ROOT_PASSWORD: ${{ secrets.DB_ROOT_PASSWORD }}
+      AUTH0_DOMAIN: ${{ secrets.AUTH0_DOMAIN }}
+      AUTH0_API_IDENTIFIER: ${{ secrets.AUTH0_API_IDENTIFIER }}
+      AUTH0_CLIENT_ID_BACKEND: ${{ secrets.AUTH0_CLIENT_ID_BACKEND }}
+      AUTH0_CLIENT_ID_FRONTEND: ${{ secrets.AUTH0_CLIENT_ID_FRONTEND }}
+      AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
+      API_URI: ${{ secrets.API_URI }}
     
     steps:
+      - name: Allow Git to use current directory
+        run: git config --global --add safe.directory /home/githubrunner/verysecureapp
       - name: Update en Restart Docker Containers
         run: |
           cd /home/githubrunner/verysecureapp
-          
-        
           git fetch origin main
           git reset --hard origin/main
-          
           docker compose up -d --build
-          
           docker image prune -f
 ```
 
@@ -122,21 +182,11 @@ De scanresultaten worden doorgestuurd naar GitHub in SARIF-formaat, zodat ze zic
 
 Op deze manier is er een basiscontrole op beveiliging geïntegreerd in de DevOps-pipeline zonder het ontwikkelproces te onderbreken.
 
-
-Analyse:
-
 ### 4.6.3 Automatische Deployment & Infrastructuur
-De automatische deployment is succesvol opgezet en functioneert correct. De infrastructuur is zo ingericht dat de applicatie bereikbaar is via het domein **verysecureapp.com**, dat via een **Nginx Proxy Manager** wordt doorgestuurd naar de interne Docker-container.
+Na het succesvol deployen van onze applicatie is hij bereikbaar op `verysecureapp.com`. Dit is mogelijk doordat we gebruik maken van een Nginx Proxy Manager (NPM). Hier kunnen verschillende containers benoemd worden en zijn zo bereikbaar op verschillende subdomeinen. Ook biedt NPM de mogelijkheid om https in onze plaats te regelen. Zo worden er automatisch certificaten aangevraagd en is het perfect mogelijk om https te forceren.
 
-**Het Deployment Proces:**
-Zodra de runner op de server het signaal krijgt, voert deze een script uit dat de volgende stappen onderneemt:
+Door deze proxy manager te combineren met een goede deployment en goed geschreven docker compose kan er een volledig geautomatiseerd process bereikt worden. Het resultaat hiervan is een vlotte deployment in enkele minuten eens de pull request is gereviewed en geaccepteerd.
 
-1.  **Versiebeheer:** Het script navigeert naar de applicatiemap en haalt de laatste wijzigingen op via `git fetch` en `git reset --hard origin/main`. Dit garandeert dat de code op de server exact overeenkomt met de repository.
-2.  **Container Orchestratie:** Met het commando `docker compose up -d --build` worden de containers opnieuw opgebouwd (indien nodig) en herstart in 'detached mode'. Dit zorgt ervoor dat wijzigingen in de Dockerfile of configuratie direct worden toegepast.
-3.  **Opruimen:** Tot slot wordt `docker image prune -f` uitgevoerd om ongebruikte (oude) images te verwijderen en schijfruimte te besparen.
-
-**Resultaat:**
-De implementatie van de self-hosted runner in combinatie met het deployment script heeft geresulteerd in een stabiel proces waarbij codewijzigingen binnen enkele minuten live staan op `verysecureapp.com`, mits ze voldoen aan de security-eisen.
 ## 4.7 Pentest Resultaten (Attacker)
 * Welke tests heb je uitgevoerd?
 * Welke kwetsbaarheden zijn gevonden?
