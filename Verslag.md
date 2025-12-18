@@ -111,10 +111,9 @@ jobs:
 ### 4.6.2 SAST-resultaten
 Om de veiligheid van de code te waarborgen, is Semgrep geïntegreerd in de workflow. Hieronder zijn de resultaten van de laatste scan zichtbaar.
 
-> *[Plaats hier je screenshot van de Semgrep output uit GitHub Actions]*
+> screenshots:
 
-**Analyse:**
-*[Schrijf hier je korte uitleg. Bijvoorbeeld: De scan is succesvol afgerond zonder kritieke bevindingen (high severity issues), waardoor de pipeline groen licht gaf voor de deployment.]*
+Analyse:
 
 ### 4.6.3 Automatische Deployment & Infrastructuur
 De automatische deployment is succesvol opgezet en functioneert correct. De infrastructuur is zo ingericht dat de applicatie bereikbaar is via het domein **verysecureapp.com**, dat via een **Nginx Proxy Manager** wordt doorgestuurd naar de interne Docker-container.
