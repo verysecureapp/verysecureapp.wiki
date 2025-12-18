@@ -57,10 +57,6 @@ Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven:
 * ASVS L3 checklist (wat is wel/niet gehaald?).
 * Uitzonderingen
 ## 4.6 DevOps Pipeline (DevOps Expert)
-* Beschrijving van de CI/CD-pipeline.
-* SAST-resultaten (screenshots + uitleg)
-* is automatische deployment gelukt? Zo nee, waarom niet?
-## 4.6 DevOps Pipeline (DevOps Expert)
 
 ### 4.6.1 Beschrijving van de CI/CD-pipeline
 Voor de ontwikkeling van de **VerySecureApp** is er gekozen voor een geautomatiseerde CI/CD-pipeline (Continuous Integration & Continuous Deployment) met behulp van **GitHub Actions**. Deze pipeline zorgt ervoor dat elke wijziging in de broncode automatisch wordt gecontroleerd op beveiligingslekken en vervolgens direct wordt uitgerold naar de productieserver.
