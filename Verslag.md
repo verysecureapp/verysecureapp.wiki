@@ -108,7 +108,7 @@ jobs:
           docker image prune -f
 ```
 
-### 4.6.2 SAST-resultaten
+### 4.6.2 SAST
 Voor het backendgedeelte van dit project (geschreven in Python met Flask) wordt een **SAST-scan** uitgevoerd met Bandit via GitHub Actions.
 De Bandit workflow wordt automatisch uitgevoerd bij:
 
