@@ -109,9 +109,19 @@ jobs:
 ```
 
 ### 4.6.2 SAST-resultaten
-Om de veiligheid van de code te waarborgen, is Semgrep geïntegreerd in de workflow. Hieronder zijn de resultaten van de laatste scan zichtbaar.
+Voor het backendgedeelte van dit project (geschreven in Python met Flask) wordt een **SAST-scan** uitgevoerd met Bandit via GitHub Actions.
+De Bandit workflow wordt automatisch uitgevoerd bij:
 
-> screenshots:
+* een push naar de `main` branch
+* een pull request naar `main`
+* wekelijks via een geplande cron job (zaterdag)
+
+Tijdens de workflow wordt eerst de code uit de repository opgehaald. Daarna voert Bandit een statische analyse uit op de Python-code om mogelijke beveiligingsproblemen te detecteren, zoals onveilige functies of slechte configuraties.
+
+De scanresultaten worden doorgestuurd naar GitHub in SARIF-formaat, zodat ze zichtbaar zijn in het **Security**-overzicht van de repository. De workflow faalt niet wanneer er issues worden gevonden (`exit_zero: true`), zodat de CI/CD-pipeline niet wordt geblokkeerd, maar de problemen wel zichtbaar blijven voor verdere opvolging.
+
+Op deze manier is er een basiscontrole op beveiliging geïntegreerd in de DevOps-pipeline zonder het ontwikkelproces te onderbreken.
+
 
 Analyse:
 
