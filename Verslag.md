@@ -61,7 +61,7 @@ Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven:
 ### 4.6.1 Beschrijving van de CI/CD-pipeline
 Voor de ontwikkeling van de **VerySecureApp** is er gekozen voor een geautomatiseerde CI/CD-pipeline (Continuous Integration & Continuous Deployment) met behulp van **GitHub Actions**. Deze pipeline zorgt ervoor dat elke wijziging in de broncode automatisch wordt gecontroleerd op beveiligingslekken en vervolgens direct wordt uitgerold naar de productieserver.
 
-De workflow wordt getriggerd bij elke `push` naar de `main` branch. De architectuur van de pipeline bestaat uit twee afhankelijke jobs:
+De runner workflow wordt getriggerd bij elke `push` naar de `main` branch. De architectuur van de pipeline bestaat uit twee afhankelijke jobs:
 
 * **Security Scan (CI):**
     * Deze stap draait op een `ubuntu-latest` runner in de cloud van GitHub.
