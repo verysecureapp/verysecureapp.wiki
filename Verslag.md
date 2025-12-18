@@ -183,9 +183,15 @@ De scanresultaten worden doorgestuurd naar GitHub in SARIF-formaat, zodat ze zic
 Op deze manier is er een basiscontrole op beveiliging geïntegreerd in de DevOps-pipeline zonder het ontwikkelproces te onderbreken.
 
 ### 4.6.3 Automatische Deployment & Infrastructuur
-Na het succesvol deployen van onze applicatie is hij bereikbaar op `verysecureapp.com`. Dit is mogelijk doordat we gebruik maken van een Nginx Proxy Manager (NPM). Hier kunnen verschillende containers benoemd worden en zijn zo bereikbaar op verschillende subdomeinen. Ook biedt NPM de mogelijkheid om https in onze plaats te regelen. Zo worden er automatisch certificaten aangevraagd en is het perfect mogelijk om https te forceren.
+Na een succesvolle deployment is de applicatie direct bereikbaar via de domeinnaam `verysecureapp.com`. Om dit op een veilige en efficiënte manier te beheren, wordt er gebruikgemaakt van Nginx Proxy Manager (NPM) als reverse proxy.
 
-Door deze proxy manager te combineren met een goede deployment en goed geschreven docker compose kan er een volledig geautomatiseerd process bereikt worden. Het resultaat hiervan is een vlotte deployment in enkele minuten eens de pull request is gereviewed en geaccepteerd.
+De inzet van NPM biedt de volgende voordelen binnen onze architectuur:
+
+* **Container-routing:** NPM fungeert als centrale toegangspoort die inkomend verkeer doorstuurt naar de juiste Docker-containers. Hierdoor kunnen verschillende diensten eenvoudig op specifieke (sub)domeinen worden ontsloten zonder complexe handmatige Nginx-configuraties.
+* **Geautomatiseerd SSL-beheer:** De proxy manager handelt de TLS-terminatie volledig af. Via integratie met Let's Encrypt worden SSL-certificaten automatisch aangevraagd en vernieuwd. Hierdoor is het mogelijk om HTTPS af te dwingen voor al het inkomende verkeer, wat de integriteit en vertrouwelijkheid van de data waarborgt.
+* **Efficiënte Workflow:** Door deze proxy-laag te combineren met de geautomatiseerde CI/CD-pipeline en een optimaal geconfigureerde Docker Compose-omgeving, ontstaat een naadloos proces. 
+
+**Conclusie:** Het resultaat is een volledig geautomatiseerde flow waarbij wijzigingen, na een succesvolle review en acceptatie van de Pull Request, binnen enkele minuten veilig en versleuteld in productie staan.
 
 ## 4.7 Pentest Resultaten (Attacker)
 * Welke tests heb je uitgevoerd?
