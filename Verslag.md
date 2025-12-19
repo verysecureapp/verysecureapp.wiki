@@ -201,3 +201,9 @@ De inzet van NPM biedt de volgende voordelen binnen onze architectuur:
 * Welke samenwerkingstools heb je voorgesteld?
 * Wat ging goed/mis?
 * Lessons learned.
+
+### Tools
+Communicatie    Discord server<br/>
+Versiebeheer    Github<br/>
+Documentatie    Github wiki<br/>
+Planning        Trello
