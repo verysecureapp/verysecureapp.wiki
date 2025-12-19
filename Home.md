@@ -9,7 +9,7 @@ Welcome to the verysecureapp wiki!
 | Ontwikkelaar | Bouwt de applicatie zodat die functioneel doet wat ze moet doen. | Hamid2077, Ilyas, Smix4444, xruby(**verantwoordelijke**) |
 | Security expert | Zorgt, in samenwerking met de developer en de infrastructure engineer, dat de applicatie voldoet aan ASVS L3 waar mogelijk. Deze persoon documenteert ook eventuele uitzonderingen. Assisteerd bij gevondne issues. De security expert is eindverantwoordelijk voor de veiligheid van de applicatie. | Nick, Marnix, steakfrit, sysgerm, magma (**verantwoordelijke**) |
 | Infrastructure engineer | Beheert de server, zet de applicatie live, en configureert de omgeving. Deze rol communiceert met de docent om de infrastructuur opgezet te krijgen. | SnuifDuif, (**verantwoordelijke**) Koffierombouts, ItsMrJason, Michiel |
-| DevOps Expert | Zorgt voor de CI/CD-pipeline, SAST-scanning, en automatisering. Onderzoekt of automatische deployments naar de server mogelijk zijn, in samenwerking met de infrastructure engineer. | Michiel, itsmrcjason_, koffierombouts, SnuifDuif (**verantwoordelijke**) |
+| DevOps Expert | Zorgt voor de CI/CD-pipeline, SAST-scanning, en automatisering. Onderzoekt of automatische deployments naar de server mogelijk zijn, in samenwerking met de infrastructure engineer. | Michiel, ItsMrJason, koffierombouts, SnuifDuif (**verantwoordelijke**) |
 | Docent | Zorgt voor een server en zet samen met de infrastructuur engineer een VM of LXC-container op. Plaatst het HTTPS-certificaat op een afgesproken locatie. Fungeert als eindklant en kan vereisten verduidelijken waar nodig. | md_ap |
 
 
