@@ -49,6 +49,10 @@ Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven:
 ### 4.2.2 Threat model
 <img src="info/threat-model_v2.png" width=75% height=75% />
 
+### 4.2.3 Use cases
+<img src="info/use_case_app.png" width=75% height=75% />
+
+
 ## 4.3 Infrastructuur Setup (Infrastructure Engineer)
 * Hoe is de server/VM geconfigureerd?
 * Hoe is HTTPS opgezet?
