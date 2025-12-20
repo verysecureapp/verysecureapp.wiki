@@ -76,6 +76,102 @@ Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven:
 ## 4.5 Security Validatie (Security Expert)
 * ASVS L3 checklist (wat is wel/niet gehaald?).
 * Uitzonderingen
+
+### 4.5.1 ASVS L3 Beoordeling
+#### 4.5.1.1 V2: Authenticatie
+**V2.2.1: Anti-automation voor login**
+* Rate limiting aanwezig op login endpoints (max. pogingen per IP/account)
+* Gebruik van middleware zoals `express-rate-limit` of eigen rate-limit middleware
+* Login pogingen worden geblokkeerd na overschrijding limiet
+
+**V2.4.1: Wachtwoord strength requirements**
+* ~~Minimale wachtwoordlengte ≥ 12 karakters~~
+* ~~Complexiteit vereist (hoofdletters, cijfers, speciale tekens)~~<br/>
+Wachtwoordvalidatie aanwezig bij registratie
+
+**V2.7.1: Session management**
+* ~~Sessions cryptografisch veilig gegenereerd~~
+* ~~JWT met sterke secret of server-side sessions gebruikt~~
+* ~~Session tokens zijn niet voorspelbaar~~<br/>
+Auth0 doet dit allemaal automatisch<br/>
+Check wel token signing alogrithm in OAuth settings
+
+#### 4.5.1.2 V3: Session management
+**V3.2.1: Session tokens cryptografisch sterk**
+* ~~Session tokens hebben ≥ 128-bit entropie~~<br/>
+Auth0 genereert tokens met een cryptografisch veilige random number generator,<br/>
+waardoor de effectieve entropie ruim boven 128 bit ligt.
+* ~~Tokens gegenereerd via `crypto.randomBytes()`~~<br/>
+Tokens worden gegenereerd door Auth0 via cryptografisch veilige random<br/>
+number generators (CSPRNG), functioneel equivalent aan `crypto.randomBytes()`
+* Geen voorspelbare input (timestamps, user IDs)<br/>
+Er zit wel een timestamp, userID en andere voorspelbare informatie in
+
+**V3.3.1: Logout functionaliteit**
+* ~~Logout endpoint aanwezig~~<br/>
+Aanwezig in code
+* ~~Session/token wordt server-side geïnvalideerd~~<br/>
+Wordt gechecked in `security.py`<br/>
+Oude token werkt niet meer na logout (getest)
+
+**V3.5.1: Session timeout**
+* Timeout bij inactiviteit (±15–30 minuten)<br/>
+Geen timeout functionaliteit toegepast
+* ~~Maximale sessieduur ingesteld (±24 uur)~~
+* JWT expiry correct geconfigureerd (indien van toepassing)<br/>
+NIet continu gechecked
+
+#### 4.5.1.3 V6: Cryptografie (kritiek op OTP)
+**V6.2.1: Sterke cryptografische algoritmes**
+* One-Time-Pad correct geïmplementeerd (XOR)
+* ~~OTP keys even lang als het bericht~~
+* ~~Geen zwakke hashing (MD5, SHA1)~~
+
+**V6.2.2: Random number generation (OTP keys)**
+* OTP keys gegenereerd met `crypto.randomBytes()` of `secrets`
+* **GEEN** gebruik van `Math.random()`
+* Cryptografisch veilige randomness gegarandeerd
+
+**V6.2.5: Veilige key opslag**
+* OTP keys encrypted at rest opgeslagen<br/>
+Geen encryption at rest
+* Geen plaintext opslag in database
+* ~~Master key via environment variables (niet in code)~~
+
+**V6.2.6: Key rotation**
+* OTP keys worden na éénmalig gebruik verwijderd
+* Key hergebruik is onmogelijk
+* Key lifecycle volgt OTP-principe
+
+#### 4.5.1.4 V8: Data Protection
+**V8.2.2: Data encryptie at rest**
+* Berichten encrypted opgeslagen in database<br/>
+Berichten worden als plaintext in de database opgeslagen.
+* Encryptie niet enkel tijdens transport<br/>
+Er is geen encryptie at rest, alles staat plaintext in database
+* Gevoelige velden (message content, OTP keys) encrypted<br/>
+Geen veld-level encryptie geïmplementeerd voor berichten of sleutels
+
+**V8.3.4: Gevoelige data niet in logs**
+* Geen logging van gevoelige data<br/>
+E-mailadressen worden gelogd in `messages.py` (regels 61 & 68) en API-responses in `auth0_client.py` (regels 38 & 60).
+* Wachtwoorden, tokens, keys niet gelogd<br/>
+Wachtwoorden zijn niet direct gelogd, maar traceback.print_exc() en error responses kunnen gevoelige API data exposen.
+* Logging getest tijdens login en messaging flows
+
+#### 4.5.1.5 V9: Communications
+**V9.1.1: TLS voor alle connecties**
+* Applicatie alleen bereikbaar via HTTPS
+* HTTP → HTTPS redirect actief
+* TLS certificaten correct geconfigureerd<br/>
+Er worden nog geen certificates aangevraagd
+
+**V9.2.1: TLS configuratie (sterke ciphers)**
+* Alleen TLS 1.2+ toegestaan
+* Zwakke ciphers uitgeschakeld
+* Geen self-signed certificaten in productie<br/>
+Er worden nog geen certificates aangevraagd
+
 ## 4.6 DevOps Pipeline (DevOps Expert)
 
 ### 4.6.1 Beschrijving van de CI/CD-pipeline
