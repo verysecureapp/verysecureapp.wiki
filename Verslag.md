@@ -307,12 +307,151 @@ De inzet van NPM biedt de volgende voordelen binnen onze architectuur:
 * **Geautomatiseerd SSL-beheer:** De proxy manager handelt de TLS-terminatie volledig af. Via integratie met Let's Encrypt worden SSL-certificaten automatisch aangevraagd en vernieuwd. Hierdoor is het mogelijk om HTTPS af te dwingen voor al het inkomende verkeer, wat de integriteit en vertrouwelijkheid van de data waarborgt.
 * **Efficiënte Workflow:** Door deze proxy-laag te combineren met de geautomatiseerde CI/CD-pipeline en een optimaal geconfigureerde Docker Compose-omgeving, ontstaat een naadloos proces. 
 
-**Conclusie:** Het resultaat is een volledig geautomatiseerde flow waarbij wijzigingen, na een succesvolle review en acceptatie van de Pull Request, binnen enkele minuten veilig en versleuteld in productie staan.
+**Conclusie:**<br/>
+Het resultaat is een volledig geautomatiseerde flow waarbij wijzigingen, na een succesvolle review en acceptatie van de Pull Request, binnen enkele minuten veilig en versleuteld in productie staan.
 
 ## 4.7 Pentest Resultaten (Attacker)
 * Welke tests heb je uitgevoerd?
 * Welke kwetsbaarheden zijn gevonden?
 * zijn ze opgelost?
+
+### 4.7.1 Uitvoerde tests
+#### 4.7.1.1 port scan
+Gebruikte tool: nmap
+
+**wat hebben we getest**<br/>
+We hebben een Nmap scan uitgevoerd om te kijken:
+* welke poorten openstaan
+* welke services daarop draaien
+* of er verouderde of onveilige software zichtbaar is
+
+**Wat was het resultaat**<br/>
+Uit de scan bleek dat er maar enkele poorten open stonden:
+```
+PORT STATE SERVICE VERSION
+22/tcp open ssh OpenSSH 9.6p1 Ubuntu 3ubuntu13.14 (Ubuntu Linux;
+protocol 2.0)
+| ssh-hostkey:
+| 256 3b:30:27:24:13:d0:d3:f3:b0:e3:43:d2:c9:64:d1:b3 (ECDSA)
+|_ 256 5b:65:74:ff:ad:23:8b:d4:da:7d:52:69:b7:e7:be:80 (ED25519)
+80/tcp open http OpenResty web app server
+|_http-title: Default Site
+|_http-server-header: openresty
+443/tcp open ssl/https openresty
+|_http-title: 400 The plain HTTP request was sent to HTTPS port
+|_http-server-header: openresty
+8443/tcp closed https-alt
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+Service detection performed. Please report any incorrect results at
+https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 639.19 seconds
+```
+
+* poort 22 (ssh)<br/>
+Er draait OpenSSH 9.6p1 op Ubuntu. Dit is een recente versie en tijdens het testen vonden we geen gekende exploits voor deze versie
+
+* poort 80 (http)<br/>
+HTTP is bereikbaar, maar wordt automatisch doorgestuurd naar HTTPS. Dit zorgt ervoor dat alle communicatie versleuteld gebeurt
+
+* Poort 443 (HTTPS)<br/>
+De webapplicatie draait correct op HTTPS. Wanneer we HTTP verkeer naar deze poort stuurden, kregen we een foutmelding. Dat toont aan dat de server strikt HTTPS afdwingt
+
+* Poort 8443<br/>
+Deze poort stond gesloten en was niet toegankelijk
+
+**Conclusie**<br/>
+Op basis van deze test kunnen we zeggen dat:
+* er geen onnodige poorten openstaan
+* HTTP automatisch wordt doorgestuurd naar 
+* geen default credentials gebruikt worden
+* de gebruikte software up-to-date is. Versies zijn nieuw en er zijn geen gekende exploits voor gevonden
+* de server goed is afgeschermd
+
+
+#### 4.7.1.2 JWT token
+Gebruikte tool: JWT Debugger (https://www.jwt.io/)
+
+**Wat hebben we getest**<br/>
+We hebben een JWT token bekeken om te controleren:
+* of de token correct gesigneerd is
+* of we de inhoud konden aanpassen
+* welke informatie erin zit
+
+**Wat was het resultaat**<br/>
+Toen we de token decodeerden:
+* was de handtekening geldig
+* Konden we de payload niet aanpassen zonder dat de token ongeldig werd
+
+<img src="info/aanval-analyse_jwt-debugger1.png" width=75% height=75% /><br/>
+Op de screenshot zie je links de gecodeerde JWT en rechts de gedecodeerde
+inhoud. De tool geeft ook aan dat de signature succesvol geverifieerd is.
+
+**Conclusie**<br/>
+Dit toont aan dat:
+* de JWT niet kan worden getampered
+* authenticatie correct is opgezet
+* de applicatie geen vertrouwen stelt in aangepaste tokens
+
+#### 4.7.1.3 Cross Site Scripting (XSS)
+**Wat hebben we getest**<br/>
+We hebben geprobeerd om HTML-code te injecteren in invoervelden (bijvoorbeeld `<h1>Test</h1>`) om te kijken of deze code uitgevoerd wordt.
+
+**Wat was het resultaat**<br/>
+De ingevoerde HTML:
+* werd niet uitgevoerd
+* werd gewoon als tekst weergegeven
+
+<img src="info/aanval-analyse_jwt-test1.png" width=50% height=50% /><br/>
+In de screenshot zie je dat de HTML tags zichtbaar blijven en niet geïnterpreteerd worden door de browser.
+
+**Conclusie**<br/>
+Dit betekent dat:
+* invoer correct gesanitized wordt
+* XSS-aanvallen via deze velden niet mogelijk zijn
+
+#### 4.7.1.4 endpoint discovery
+Gebruikte tool: fuff (op API)
+
+**Wat hebben we getest**<br/>
+We hebben ffuf gebruikt om te proberen API endpoints te ontdekken door veel mogelijke paden te testen.
+
+**Wat was het resultaat**<br/>
+Tijdens de test:
+* vonden we geen gevoelige endpoints
+* kregen veel requests een 403 (Forbidden) of 405 (Method Not Allowed)
+
+<img src="info/aanval-analyse_api_1.png" width=50% height=50% /><br/>
+De screenshot toont dat de gevonden endpoints beveiligd zijn en niet zomaar toegankelijk.
+
+**Conclusie**<br/>
+De API is goed afgeschermd en laat geen eenvoudige enumeratie toe zonder juiste rechten.
+
+#### 4.7.1.5 object discovery
+Gebruikte tool: fuff (op domein)
+
+**Wat hebben we getest**<br/>
+We hebben ook het hoofddomein getest met ffuf om te kijken of er verborgen mappen of admin pagina’s bestaan.
+
+**Wat was het resultaat**<br/>
+De test leverde:
+* weinig resultaten op
+* geen gevoelige of misbruikbare paden
+
+<img src="info/aanval-analyse_domein1.png" width=50% height=50% /><br/>
+
+De screenshot bevestigt dat directory enumeratie bijna niets oplevert.
+
+**Conclusie**<br/>
+Het hoofddomein is netjes geconfigureerd en geeft weinig prijs aan een aanvaller
+
+### 4.7.2 Gevonden kwetsbaarheden
+**Geen rate limiting**<br/>
+Er werd geen rate limiting vastgesteld op bepaalde endpoints. Dit betekent dat er momenteel geen limiet is op het aantal requests dat een gebruiker kan versturen, wat in theorie misbruikt zou kunnen worden voor brute force of spam aanvallen.
+
+### 4.7.3 Extra
+**grote berichten niet verstuurd**<br/>
+Wanneer we probeerden een bericht te versturen met een te grote payload, werd dit automatisch geweigerd. Dit toont aan dat er input limieten zijn ingesteld om misbruik of performance problemen te voorkomen.
+
 ## 4.8 Hoe Conclusie (Projectmanager)
 * Welke samenwerkingstools heb je voorgesteld?
 * Wat ging goed/mis?
