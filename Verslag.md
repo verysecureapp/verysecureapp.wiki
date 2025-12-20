@@ -455,10 +455,26 @@ Wanneer we probeerden een bericht te versturen met een te grote payload, werd di
 ## 4.8 Hoe Conclusie (Projectmanager)
 * Welke samenwerkingstools heb je voorgesteld?
 * Wat ging goed/mis?
-* Lessons learned.
+* Lessons learned
 
-### Tools
+### 4.8.1 Tools
 Communicatie    Discord server<br/>
 Versiebeheer    Github<br/>
 Documentatie    Github wiki<br/>
 Planning        Trello
+
+### 4.8.2 Verloop
+**Wat ging er goed**
+* app is in productie geraakt
+* alle teams hebben hun bijdrage kunnen leveren
+* standup gehouden
+
+**Wat ging er mis**
+* planning is te laat opgestart
+* communicatie verliep te veel naast aangeboden platform
+
+### 4.8.3 Lessons learned
+* voorbereidingen vroeger in orde brengen
+* vaker standups houden
+* regelmatig aftoesten bij teamleden of er moeilijkheden zijn
+* communicatie eenvoudig houden
