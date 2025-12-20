@@ -44,7 +44,7 @@ Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven:
 * Threat model (screenshots+ uitleg)
 
 ### 4.2.1 architectuur
-<img src="info/Architectuurdiagram_v1.drawio.png" width=75% height=75% />
+<img src="info/Architectuurdiagram_v3.drawio.png" width=75% height=75% />
 
 ### 4.2.2 Threat model
 <img src="info/threat-model_v2.png" width=75% height=75% />
