@@ -7,7 +7,7 @@ Iedereen werkt samen in het verslag, en elke voorbeeld rol schrijft hun eigen se
 [Development](#44-development-developer)<br/>
 [Security](#45-security-validatie-security-expert)<br/>
 [DevOps](#46-devops-pipeline-devops-expert)<br/>
-[Red Team](#47-is-pentest-resultaten-attacker)<br/>
+[Red Team](#47-pentest-resultaten-attacker)<br/>
 [Conclusie](#48-hoe-conclusie-projectmanager)
 
 
@@ -15,10 +15,10 @@ Iedereen werkt samen in het verslag, en elke voorbeeld rol schrijft hun eigen se
 * Doel van het project
 * Teamleden en rollen
 
-### Doel van het project
+### 4.1.1 Doel van het project
 Samen werken aan een uiterst veilige web messaging applicatie waarmee gebruikers berichten kunnen uitwisselen die worden versleuteld met onbreekbare One-Time-Pad encryptie. Naast de hoge mate van beveiliging biedt de app de mogelijkheid dat verschillende gebruikers kunnen inloggen en eenvoudig met elkaar kunnen communiceren via een overzichtelijke interface. Elke gebruiker kan een account aanmaken, veilig inloggen en versleutelde berichten sturen en ontvangen naar andere geregistreerde gebruikers.
 
-### Aanpak
+### 4.1.2 Aanpak
 In deze opdracht passen we op een holistische manier toe wat we geleerd hebben in de cursus Software Security, met uitschieters naar cryptografie.<br/>
 De focus ligt op:
 * secure development
@@ -27,11 +27,11 @@ De focus ligt op:
 
 Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven: het draait vooral om veiligheid, niet om gebruiksvriendelijkheid.
 
-### Rolverdeling
+### 4.1.3 Rolverdeling
 | team | verantwoordelijkheid | leden |
 | --- | --- | --- |
-| Project manager | Coördineert het team, zorgt voor tijdsplanning, rapportage, en communicatie met de docent. Beheert een shared document (bijv. Notion, Google Drive, of GitHub Wiki) waar alle teamdocumenten, bestanden, en de structuur van het verslag worden gedeeld. Zorgt voor een duidelijke mappenstructuur voor code, screenshots, en rapporten. | Backslash, rxkz |
-| Aanvaller | Probeert de applicatie te hacken (pentesting) en rapporteert kwetsbaarheden | steakfriet, sysgerm, rxkz |
+| Project manager | Coördineert het team, zorgt voor tijdsplanning, rapportage, en communicatie met de docent. Beheert een shared document (bijv. Notion, Google Drive, of GitHub Wiki) waar alle teamdocumenten, bestanden, en de structuur van het verslag worden gedeeld. Zorgt voor een duidelijke mappenstructuur voor code, screenshots, en rapporten. | Backslash, rxkz, AstraNova |
+| Aanvaller | Probeert de applicatie te hacken (pentesting) en rapporteert kwetsbaarheden | steakfriet, sysgerm, rxkz, AstraNova |
 | Architect | Bepaalt de architectuur, technologiekeuzes, en maakt een threat model. Samen met de projectmanager moet de architect ervoor zorgen dat het project haalbaar is (er zijn tijds- en budgetrestricties), en mag deze in samenspraak met de docent vereiste laten vallen indien dat niet het geval is. | adb_04 (**verantwoordelijke**) |
 | Ontwikkelaar | Bouwt de applicatie zodat die functioneel doet wat ze moet doen. | Hamid2077, Ilyas, Smix4444, xruby (**verantwoordelijke**) |
 | Security expert | Zorgt, in samenwerking met de developer en de infrastructure engineer, dat de applicatie voldoet aan ASVS L3 waar mogelijk. Deze persoon documenteert ook eventuele uitzonderingen. Assisteerd bij gevondne issues. De security expert is eindverantwoordelijk voor de veiligheid van de applicatie. | Nick, Marnix, steakfrit, sysgerm, magma (**verantwoordelijke**) |
@@ -43,16 +43,36 @@ Hierbij is het belangrijk dat de functionaliteit bewust zeer simpel mag blijven:
 * Architectuurdiagram + uitleg.
 * Threat model (screenshots+ uitleg)
 
-### architectuur
+### 4.2.1 architectuur
 <img src="info/Architectuurdiagram_v1.drawio.png" width=75% height=75% />
+
+### 4.2.2 Threat model
+<img src="info/threat-model_v2.png" width=75% height=75% />
 
 ## 4.3 Infrastructuur Setup (Infrastructure Engineer)
 * Hoe is de server/VM geconfigureerd?
 * Hoe is HTTPS opgezet?
 * Screenshots SSH-toegang, firewall-regels, etc.
+
+### 4.3.1 Configuratie VM
+
+### 4.3.3 Screenshots
+`/etc/ssh/sshd_config`<br/>
+<img src="info/ssh-toegang_sshd_config.png" />
+
 ## 4.4 Development (Developer)
 * Gebruikte technologieën
 * Korte uitleg van de structuur van de code
+
+### 4.4.1 Gebruikte technologiën
+* Angular voor de frontend
+* SDK voor integratie van Angular met Auth0
+* FastAPI/Flask voor de backend
+* MariaDB voor de database
+* Docker om de verschillende elementen in aparte containers te draaien
+
+### 4.4.2 Structuur code
+
 ## 4.5 Security Validatie (Security Expert)
 * ASVS L3 checklist (wat is wel/niet gehaald?).
 * Uitzonderingen
